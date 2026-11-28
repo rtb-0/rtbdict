@@ -40,6 +40,28 @@ light.IDs(1)                           // ["IAB25-3"]
 
 `Match` in `r0/keyword/content` returns the r0 id, or `0`. Input of at most 256 bytes is folded in a stack buffer and does not allocate.
 
+### Ad Product verticals
+
+Source: [`r0/datasets/adproduct/1.0.json`](r0/datasets/adproduct/1.0.json). This file is curated by hand. It holds 43 flat verticals, ids 1 to 43, with no children. Each vertical is one advertiser market, such as Gambling and Casino, Sports Betting, Crypto and Digital Assets, Banking and Personal Finance, or Loans and Credit, so most offers fit exactly one. `rsk` (Ad Safety Risk) marks brand-safety risk. `unc` (Uncategorized) is the fallback and carries no IAB codes.
+
+| Package                  | Import                                            | Contents                                         |
+| ------------------------ | ------------------------------------------------- | ------------------------------------------------ |
+| `r0/dict/adproduct`      | `github.com/rtb-0/rtbdict/r0/dict/adproduct`      | Verticals, including descriptions and IAB names  |
+| `r0/lightdict/adproduct` | `github.com/rtb-0/rtbdict/r0/lightdict/adproduct` | Same verticals, no descriptions or IAB names     |
+| `r0/keyword/adproduct`   | `github.com/rtb-0/rtbdict/r0/keyword/adproduct`   | Phrase index used by both dictionaries           |
+
+```go
+gam := adproduct.ByR0Code("gam")       // r0/dict/adproduct
+gam.ID()                               // 17
+gam.IDs(8)                             // ["1361", "1362", "1365"]
+
+adproduct.ByCattax(8, "1366")          // bet, Sports Betting
+adproduct.ByCattax(3, "643")           // lon, Payday and Emergency Loans
+adproduct.ByKeyword("online casino")  // gam
+```
+
+The API and keyword rules match `content`. Every Ad Product 2.0 code (cattax 8) and every Ad Product 1.0 and 1.1 code (cattax 3) belongs to exactly one vertical, and a child code goes to the same vertical as its parent unless it is listed separately. For example, Finance and Insurance is split across `bnk`, `lon`, `inv`, and `ins`. Ad Product 1.1 has no cattax of its own. It keeps the 1.0 ids and adds `80DV7O`, so it shares cattax 3. The 1.0 data has two quirks: id `51` is used by both Ticket Services and Coupe, and it resolves to Ticket Services. Health and Fitness Apps is listed under both `0` and `10`.
+
 ## IAB
 
 Source JSON is in [`iab/datasets`](iab/datasets): Ad Product, Content, Audience, and the official mappings. Refresh it from the IAB Tech Lab TSV files with:
@@ -86,7 +108,7 @@ go generate ./iab/lightdict/
 go generate ./r0/dict/
 ```
 
-`r0/cmd/gendict` writes `r0/dict/content/1.0.go`, `r0/lightdict/content/1.0.go`, and `r0/keyword/content/phrases.go`.
+`r0/cmd/gendict` reads each `r0/datasets/<name>/1.0.json` (`content`, `adproduct`). It writes `r0/dict/<name>/1.0.go`, `r0/lightdict/<name>/1.0.go`, and `r0/keyword/<name>/phrases.go`.
 
 ## Make
 

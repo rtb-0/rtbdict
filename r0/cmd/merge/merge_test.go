@@ -15,15 +15,9 @@ func TestMergeFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ad, err := buildAdProduct(root)
-	if err != nil {
-		t.Fatal(err)
-	}
 	assertFile(t, filepath.Join(root, "r0", "datasets", "content", "1.0.json"), content)
-	assertFile(t, filepath.Join(root, "r0", "datasets", "adproduct", "1.0.json"), ad)
 
 	checkContent(t, root, content)
-	checkAd(t, root, ad)
 }
 
 func checkContent(t *testing.T, root string, doc contentDoc) {
@@ -80,36 +74,6 @@ func checkContent(t *testing.T, root string, doc contentDoc) {
 			t.Errorf("vector category %s %s is missing", n.ID, n.Name)
 		}
 	})
-}
-
-func checkAd(t *testing.T, root string, doc adDoc) {
-	t.Helper()
-	versions := []struct {
-		file, field string
-	}{
-		{"iab/datasets/adproduct/1.0.json", "ap1_0_code"},
-		{"iab/datasets/adproduct/1.1.json", "ap1_1_code"},
-		{"iab/datasets/adproduct/2.0.json", "ap2_0_code"},
-	}
-	for _, v := range versions {
-		tax, err := readTax(root, v.file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := sameCounts(taxCounts(tax.Nodes), adCounts(doc.Nodes, v.field)); err != nil {
-			t.Errorf("%s: %v", v.field, err)
-		}
-	}
-	checkShape(t, adIDs(doc.Nodes))
-	var invented []string
-	for _, n := range doc.Nodes {
-		if n.AP20 == "" {
-			invented = append(invented, n.Name)
-		}
-	}
-	if len(invented) != 1 || invented[0] != "Hobbies and Interests" {
-		t.Errorf("new roots = %v", invented)
-	}
 }
 
 type shaped struct {
@@ -222,47 +186,10 @@ func contentField(n contentNode, field string) string {
 	}
 }
 
-func adCounts(nodes []adNode, field string) map[string]int {
-	out := map[string]int{}
-	var walk func([]adNode)
-	walk = func(ns []adNode) {
-		for _, n := range ns {
-			var v string
-			switch field {
-			case "ap1_0_code":
-				v = string(n.AP10)
-			case "ap1_1_code":
-				v = string(n.AP11)
-			case "ap2_0_code":
-				v = string(n.AP20)
-			}
-			if v != "" {
-				out[v]++
-			}
-			walk(n.Children)
-		}
-	}
-	walk(nodes)
-	return out
-}
-
 func contentIDs(nodes []contentNode) []shaped {
 	var out []shaped
 	var walk func([]contentNode, string, int, int)
 	walk = func(ns []contentNode, parent string, parentID, depth int) {
-		for _, n := range ns {
-			out = append(out, shaped{id: n.ID, r0: n.R0, parent: parent, parentID: parentID, depth: depth})
-			walk(n.Children, n.R0, n.ID, depth+1)
-		}
-	}
-	walk(nodes, "", 0, 0)
-	return out
-}
-
-func adIDs(nodes []adNode) []shaped {
-	var out []shaped
-	var walk func([]adNode, string, int, int)
-	walk = func(ns []adNode, parent string, parentID, depth int) {
 		for _, n := range ns {
 			out = append(out, shaped{id: n.ID, r0: n.R0, parent: parent, parentID: parentID, depth: depth})
 			walk(n.Children, n.R0, n.ID, depth+1)
