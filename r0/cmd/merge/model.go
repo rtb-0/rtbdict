@@ -18,9 +18,6 @@ type node struct {
 	c22      string
 	c30      string
 	c31      string
-	ap10     string
-	ap11     string
-	ap20     string
 	parent   *node
 	children []*node
 }
