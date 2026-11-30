@@ -1,5 +1,5 @@
 // Command merge writes r0/datasets/content/1.0.json from the IAB Content Taxonomies.
-// r0/datasets/adproduct/1.0.json is curated by hand and is not written here.
+// r0/datasets/adproduct/1.0.json is written by r0/datasets/adproduct/build.py.
 package main
 
 import (

@@ -42,7 +42,7 @@ light.IDs(1)                           // ["IAB25-3"]
 
 ### Ad Product verticals
 
-Source: [`r0/datasets/adproduct/1.0.json`](r0/datasets/adproduct/1.0.json). This file is curated by hand. It holds 43 flat verticals, ids 1 to 43, with no children. Each vertical is one advertiser market, such as Gambling and Casino, Sports Betting, Crypto and Digital Assets, Banking and Personal Finance, or Loans and Credit, so most offers fit exactly one. `rsk` (Ad Safety Risk) marks brand-safety risk. `unc` (Uncategorized) is the fallback and carries no IAB codes.
+Source: [`r0/datasets/adproduct/1.0.json`](r0/datasets/adproduct/1.0.json). [`build.py`](r0/datasets/adproduct/build.py) next to it writes the file. The script holds the verticals and the rules that place each IAB code. Edit the script and run `make gen-r0-adproduct`, not the JSON. It holds 43 flat verticals, ids 1 to 43, with no children. Each vertical is one advertiser market, such as Gambling and Casino, Sports Betting, Crypto and Digital Assets, Banking and Personal Finance, or Loans and Credit, so most offers fit exactly one. `rsk` (Ad Safety Risk) marks brand-safety risk. `unc` (Uncategorized) is the fallback and carries no IAB codes.
 
 | Package                  | Import                                            | Contents                                         |
 | ------------------------ | ------------------------------------------------- | ------------------------------------------------ |
